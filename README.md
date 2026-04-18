@@ -2,6 +2,12 @@
 
 A full-stack web application for accessing government services with a complete citizen portal experience, featuring a modern frontend and robust Java Spring Boot backend.
 
+## 🚀 Live Demo
+
+**Frontend**: https://astrocalvin02.github.io/Unified-Citizen-Service-Portal/
+
+**Backend**: For full functionality, deploy the backend to a platform like Railway, Render, or Heroku. The frontend expects the backend at `http://localhost:5000` for local development, but can be configured to point to a live backend URL.
+
 ## 🏗️ Architecture
 
 - **Frontend**: Vanilla HTML/CSS/JavaScript with responsive design
