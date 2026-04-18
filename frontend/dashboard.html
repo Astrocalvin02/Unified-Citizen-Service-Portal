@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Unified Citizen Service Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header with Navigation -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-landmark"></i>
+                <span>Citizen Portal</span>
+            </div>
+            <nav class="nav-menu">
+                <a href="dashboard.html" class="nav-link active">Dashboard</a>
+                <a href="services.html" class="nav-link">Services</a>
+                <a href="apply.html" class="nav-link">Apply</a>
+                <a href="status.html" class="nav-link">Status</a>
+            </nav>
+            <div class="header-actions">
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark/light theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="user-menu" id="userMenuBtn" aria-label="User menu">
+                    <i class="fas fa-user-circle"></i>
+                </button>
+                <div class="dropdown-menu" id="userDropdown">
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-user"></i> Profile
+                    </a>
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-cog"></i> Settings
+                    </a>
+                    <hr>
+                    <button class="dropdown-item" onclick="handleLogout()">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Welcome Section -->
+        <section class="welcome-section">
+            <div class="welcome-card">
+                <h1>Welcome, <span id="userNameDisplay">Citizen</span>!</h1>
+                <p>Access government services seamlessly</p>
+            </div>
+        </section>
+
+        <!-- Quick Stats -->
+        <section class="stats-section">
+            <div class="stat-card">
+                <div class="stat-icon applications">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>Applications</h3>
+                    <p class="stat-number" id="applicationsCount">0</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon pending">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>Pending</h3>
+                    <p class="stat-number" id="pendingCount">0</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon approved">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>Approved</h3>
+                    <p class="stat-number" id="approvedCount">0</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon grievances">
+                    <i class="fas fa-comment-dots"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>Grievances</h3>
+                    <p class="stat-number" id="grievancesCount">0</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Popular Services -->
+        <section class="services-section">
+            <h2>Popular Services</h2>
+            <div class="services-grid" id="popularServicesGrid">
+                <div class="loading-spinner">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+            </div>
+            <div class="view-all-container">
+                <a href="services.html" class="btn btn-secondary">
+                    <i class="fas fa-arrow-right"></i> View All Services
+                </a>
+            </div>
+        </section>
+
+        <!-- Recent Applications -->
+        <section class="applications-section">
+            <h2>Recent Applications</h2>
+            <div class="applications-list" id="recentApplicationsList">
+                <div class="loading-spinner">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" role="alert" aria-live="polite"></div>
+
+    <script src="script.js"></script>
+    <script>
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!isLoggedIn()) {
+                window.location.href = 'index.html';
+                return;
+            }
+            initializeDashboard();
+        });
+
+        function initializeDashboard() {
+            const userData = JSON.parse(localStorage.getItem('userData'));
+            if (userData) {
+                document.getElementById('userNameDisplay').textContent = userData.name.split(' ')[0];
+            }
+            
+            loadDashboardServices();
+            loadApplicationStats();
+            setupUserMenuToggle();
+        }
+
+        function loadDashboardServices() {
+            const servicesGrid = document.getElementById('popularServicesGrid');
+            
+            fetchFromAPI('/services')
+                .then(response => {
+                    if (response.success && response.data) {
+                        const services = response.data.slice(0, 6);
+                        servicesGrid.innerHTML = services.map(service => `
+                            <div class="service-card">
+                                <div class="service-icon">
+                                    <i class="fas ${service.icon || 'fa-file-alt'}"></i>
+                                </div>
+                                <h3>${service.name}</h3>
+                                <p>${service.description}</p>
+                                <a href="apply.html?serviceId=${service.id}" class="btn btn-small">Apply Now</a>
+                            </div>
+                        `).join('');
+                    } else {
+                        handleServiceLoadError();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading services:', error);
+                    handleServiceLoadError();
+                });
+        }
+
+        function handleServiceLoadError() {
+            document.getElementById('popularServicesGrid').innerHTML = `
+                <div class="error-state">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <p>Unable to load services. Please try again.</p>
+                </div>
+            `;
+        }
+
+        function loadApplicationStats() {
+            const userData = JSON.parse(localStorage.getItem('userData'));
+            if (!userData) return;
+
+            fetchFromAPI(`/status/${userData.id}`)
+                .then(response => {
+                    if (response.success && response.data) {
+                        const applications = response.data;
+                        
+                        document.getElementById('applicationsCount').textContent = applications.length;
+                        
+                        const pending = applications.filter(app => app.status === 'pending').length;
+                        const approved = applications.filter(app => app.status === 'approved').length;
+                        
+                        document.getElementById('pendingCount').textContent = pending;
+                        document.getElementById('approvedCount').textContent = approved;
+                        
+                        loadRecentApplications(applications);
+                    }
+                })
+                .catch(error => console.error('Error loading stats:', error));
+        }
+
+        function loadRecentApplications(applications) {
+            const recentList = document.getElementById('recentApplicationsList');
+            
+            if (applications.length === 0) {
+                recentList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>No applications yet</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const recent = applications.slice(0, 5);
+            recentList.innerHTML = recent.map(app => `
+                <div class="application-item">
+                    <div class="app-info">
+                        <h4>${app.service_name}</h4>
+                        <p class="small-text">${new Date(app.created_at).toLocaleDateString()}</p>
+                    </div>
+                    <div class="app-status status-${app.status}">
+                        <i class="fas ${getStatusIcon(app.status)}"></i>
+                        <span>${capitalizeString(app.status)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getStatusIcon(status) {
+            const icons = {
+                'pending': 'fa-clock',
+                'approved': 'fa-check-circle',
+                'rejected': 'fa-times-circle'
+            };
+            return icons[status] || 'fa-file-alt';
+        }
+
+        function setupUserMenuToggle() {
+            const userMenuBtn = document.getElementById('userMenuBtn');
+            const userDropdown = document.getElementById('userDropdown');
+
+            userMenuBtn.addEventListener('click', () => {
+                userDropdown.classList.toggle('active');
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.user-menu') && !e.target.closest('.dropdown-menu')) {
+                    userDropdown.classList.remove('active');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

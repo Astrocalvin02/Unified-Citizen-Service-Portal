@@ -1,0 +1,30 @@
+{
+  "buildCommand": "echo 'Static site - no build needed'",
+  "devCommand": "npx http-server frontend -p 3000",
+  "outputDirectory": "frontend",
+  "routes": [
+    {
+      "src": "/dashboard",
+      "destination": "/dashboard.html"
+    },
+    {
+      "src": "/services",
+      "destination": "/services.html"
+    },
+    {
+      "src": "/apply",
+      "destination": "/apply.html"
+    },
+    {
+      "src": "/status",
+      "destination": "/status.html"
+    },
+    {
+      "src": "/(.*)",
+      "destination": "/$1"
+    }
+  ],
+  "env": {
+    "NEXT_PUBLIC_API_URL": "@api_url"
+  }
+}

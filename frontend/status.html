@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Status & Grievances - Unified Citizen Service Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header with Navigation -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-landmark"></i>
+                <span>Citizen Portal</span>
+            </div>
+            <nav class="nav-menu">
+                <a href="dashboard.html" class="nav-link">Dashboard</a>
+                <a href="services.html" class="nav-link">Services</a>
+                <a href="apply.html" class="nav-link">Apply</a>
+                <a href="status.html" class="nav-link active">Status</a>
+            </nav>
+            <div class="header-actions">
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark/light theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="user-menu" id="userMenuBtn" aria-label="User menu">
+                    <i class="fas fa-user-circle"></i>
+                </button>
+                <div class="dropdown-menu" id="userDropdown">
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-user"></i> Profile
+                    </a>
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-cog"></i> Settings
+                    </a>
+                    <hr>
+                    <button class="dropdown-item" onclick="handleLogout()">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Tab Navigation -->
+        <section class="tabs-section">
+            <div class="tabs-container">
+                <button class="tab-button active" data-tab="applications" onclick="switchTab('applications', event)">
+                    <i class="fas fa-file-alt"></i> Applications
+                </button>
+                <button class="tab-button" data-tab="grievances" onclick="switchTab('grievances', event)">
+                    <i class="fas fa-comment-dots"></i> Grievances
+                </button>
+            </div>
+        </section>
+
+        <!-- Applications Tab -->
+        <section id="applicationsTab" class="tab-content active">
+            <div class="page-header">
+                <h1>Application Status</h1>
+                <p>Track the status of your applications</p>
+            </div>
+
+            <!-- Status Filter -->
+            <div class="status-filter">
+                <button class="filter-btn active" data-filter="all" onclick="filterApplications('all', event)">
+                    All <span class="filter-count" id="allCount">0</span>
+                </button>
+                <button class="filter-btn" data-filter="pending" onclick="filterApplications('pending', event)">
+                    <i class="fas fa-clock"></i> Pending <span class="filter-count" id="pendingCount">0</span>
+                </button>
+                <button class="filter-btn" data-filter="approved" onclick="filterApplications('approved', event)">
+                    <i class="fas fa-check-circle"></i> Approved <span class="filter-count" id="approvedCount">0</span>
+                </button>
+                <button class="filter-btn" data-filter="rejected" onclick="filterApplications('rejected', event)">
+                    <i class="fas fa-times-circle"></i> Rejected <span class="filter-count" id="rejectedCount">0</span>
+                </button>
+            </div>
+
+            <!-- Applications Table -->
+            <div class="applications-table-container">
+                <table class="applications-table" role="table" aria-label="Applications status table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Service Name</th>
+                            <th scope="col">Application ID</th>
+                            <th scope="col">Submitted</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="applicationsTableBody">
+                        <tr class="loading-row">
+                            <td colspan="5"style="text-align: center; padding: 2rem;">
+                                <div class="loading-spinner">
+                                    <i class="fas fa-spinner fa-spin"></i>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Empty State -->
+            <div id="applicationsEmptyState" class="empty-state" style="display: none;">
+                <i class="fas fa-inbox"></i>
+                <p>No applications found</p>
+            </div>
+        </section>
+
+        <!-- Grievances Tab -->
+        <section id="grievancesTab" class="tab-content">
+            <div class="page-header">
+                <h1>Grievances</h1>
+                <p>Submit and track your grievances</p>
+            </div>
+
+            <!-- Grievance Submission Button -->
+            <div class="grievance-new-btn-container">
+                <button class="btn btn-primary" onclick="openGrievanceForm()">
+                    <i class="fas fa-plus"></i> File New Grievance
+                </button>
+            </div>
+
+            <!-- Grievances List -->
+            <div class="grievances-list" id="grievancesList">
+                <div class="loading-spinner">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div id="grievancesEmptyState" class="empty-state" style="display: none;">
+                <i class="fas fa-check-circle"></i>
+                <p>No grievances submitted yet</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Application Detail Modal -->
+    <div id="applicationDetailModal" class="modal">
+        <div class="modal-content application-detail-content">
+            <button class="modal-close" onclick="closeApplicationDetail()" aria-label="Close application details">
+                <i class="fas fa-times"></i>
+            </button>
+            <h2 id="appDetailTitle">Application Details</h2>
+            <div id="applicationDetailContent" class="application-detail-body">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeApplicationDetail()">Close</button>
+                <button class="btn btn-primary" id="downloadBtn" style="display: none;">
+                    <i class="fas fa-download"></i> Download Receipt
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grievance Form Modal -->
+    <div id="grievanceModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeGrievanceForm()" aria-label="Close grievance form">
+                <i class="fas fa-times"></i>
+            </button>
+            <h2>File a Grievance</h2>
+            <form id="grievanceForm" onsubmit="handleGrievanceSubmit(event)">
+                <div class="form-group">
+                    <label for="grievanceService">Related Service (Optional)</label>
+                    <select id="grievanceService" name="service" aria-label="Select related service">
+                        <option value="">-- Not related to a service --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="grievanceCategory">Grievance Category <span class="required">*</span></label>
+                    <select id="grievanceCategory" name="category" required aria-label="Select grievance category">
+                        <option value="">-- Choose Category --</option>
+                        <option value="delay">Delayed Processing</option>
+                        <option value="denial">Unjustified Denial</option>
+                        <option value="incorrect">Incorrect Information</option>
+                        <option value="conduct">Staff Conduct</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <span class="error-message" id="grievanceCategoryError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="grievanceSubject">Subject <span class="required">*</span></label>
+                    <input 
+                        type="text" 
+                        id="grievanceSubject" 
+                        name="subject" 
+                        required 
+                        aria-label="Grievance subject"
+                        maxlength="100"
+                    >
+                    <span class="error-message" id="grievanceSubjectError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="grievanceDescription">Description <span class="required">*</span></label>
+                    <textarea 
+                        id="grievanceDescription" 
+                        name="description" 
+                        rows="5" 
+                        required 
+                        aria-label="Grievance description"
+                        maxlength="1000"
+                    ></textarea>
+                    <div class="char-counter">
+                        <span id="charCount">0</span>/1000
+                    </div>
+                    <span class="error-message" id="grievanceDescriptionError"></span>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeGrievanceForm()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="grievanceSubmitBtn">
+                        <span id="grievanceSubmitText">Submit Grievance</span>
+                        <i class="fas fa-spinner fa-spin" id="grievanceSpinner" style="display: none;"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" role="alert" aria-live="polite"></div>
+
+    <script src="script.js"></script>
+    <script>
+        let allApplications = [];
+        let filteredApplications = [];
+        let allGrievances = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!isLoggedIn()) {
+                window.location.href = 'index.html';
+                return;
+            }
+            initializeStatusPage();
+            setupUserMenuToggle();
+        });
+
+        function initializeStatusPage() {
+            loadApplications();
+            loadGrievances();
+            setupCharCounter();
+        }
+
+        function loadApplications() {
+            const userData = JSON.parse(localStorage.getItem('userData'));
+            if (!userData) return;
+
+            fetchFromAPI(`/status/${userData.id}`)
+                .then(response => {
+                    if (response.success && response.data) {
+                        allApplications = response.data;
+                        filteredApplications = [...allApplications];
+                        renderApplicationsTable(filteredApplications);
+                        updateApplicationCounts();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading applications:', error);
+                    showToast('Failed to load applications', 'error');
+                });
+        }
+
+        function renderApplicationsTable(applications) {
+            const tableBody = document.getElementById('applicationsTableBody');
+            const emptyState = document.getElementById('applicationsEmptyState');
+
+            if (applications.length === 0) {
+                tableBody.innerHTML = '';
+                emptyState.style.display = 'flex';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            tableBody.innerHTML = applications.map(app => `
+                <tr>
+                    <td><strong>${app.service_name}</strong></td>
+                    <td><code>${app.id}</code></td>
+                    <td>${new Date(app.created_at).toLocaleDateString()}</td>
+                    <td>
+                        <span class="status-badge status-${app.status}">
+                            <i class="fas ${getStatusIcon(app.status)}"></i>
+                            ${capitalizeString(app.status)}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn-icon" onclick="viewApplicationDetails('${app.id}')" title="View details">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateApplicationCounts() {
+            const all = allApplications.length;
+            const pending = allApplications.filter(app => app.status === 'pending').length;
+            const approved = allApplications.filter(app => app.status === 'approved').length;
+            const rejected = allApplications.filter(app => app.status === 'rejected').length;
+
+            document.getElementById('allCount').textContent = all;
+            document.getElementById('pendingCount').textContent = pending;
+            document.getElementById('approvedCount').textContent = approved;
+            document.getElementById('rejectedCount').textContent = rejected;
+        }
+
+        function filterApplications(status, event) {
+            // Update active filter button
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            if (event) {
+                const target = event.target.closest ? event.target.closest('.filter-btn') : event.target;
+                if (target) {
+                    target.classList.add('active');
+                }
+            }
+
+            if (status === 'all') {
+                filteredApplications = [...allApplications];
+            } else {
+                filteredApplications = allApplications.filter(app => app.status === status);
+            }
+
+            renderApplicationsTable(filteredApplications);
+        }
+
+        function viewApplicationDetails(applicationId) {
+            const app = allApplications.find(a => a.id === applicationId);
+            if (!app) return;
+
+            const modal = document.getElementById('applicationDetailModal');
+            const detailContent = document.getElementById('applicationDetailContent');
+
+            const statusIcon = getStatusIcon(app.status);
+            const detailHTML = `
+                <div class="detail-section">
+                    <h3>Application Information</h3>
+                    <div class="detail-row">
+                        <span class="detail-label">Service:</span>
+                        <span class="detail-value">${app.service_name}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Application ID:</span>
+                        <span class="detail-value"><code>${app.id}</code></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Status:</span>
+                        <span class="detail-value">
+                            <span class="status-badge status-${app.status}">
+                                <i class="fas ${statusIcon}"></i>
+                                ${capitalizeString(app.status)}
+                            </span>
+                        </span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Submitted:</span>
+                        <span class="detail-value">${new Date(app.created_at).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3>Applicant Details</h3>
+                    <div class="detail-row">
+                        <span class="detail-label">Name:</span>
+                        <span class="detail-value">${app.applicant_name}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Email:</span>
+                        <span class="detail-value">${app.applicant_email}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Phone:</span>
+                        <span class="detail-value">${app.applicant_phone}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Aadhaar:</span>
+                        <span class="detail-value">****${app.applicant_aadhaar.slice(-4)}</span>
+                    </div>
+                </div>
+
+                ${app.status_remarks ? `
+                    <div class="detail-section">
+                        <h3>Remarks</h3>
+                        <p>${app.status_remarks}</p>
+                    </div>
+                ` : ''}
+
+                ${app.expected_completion ? `
+                    <div class="detail-section">
+                        <h3>Expected Completion</h3>
+                        <p>${new Date(app.expected_completion).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                    </div>
+                ` : ''}
+            `;
+
+            detailContent.innerHTML = detailHTML;
+
+            const downloadBtn = document.getElementById('downloadBtn');
+            if (app.status === 'approved') {
+                downloadBtn.style.display = 'inline-block';
+            } else {
+                downloadBtn.style.display = 'none';
+            }
+
+            modal.style.display = 'flex';
+        }
+
+        function closeApplicationDetail() {
+            document.getElementById('applicationDetailModal').style.display = 'none';
+        }
+
+        function loadGrievances() {
+            const userData = JSON.parse(localStorage.getItem('userData'));
+            if (!userData) return;
+
+            fetchFromAPI('/grievance')
+                .then(response => {
+                    if (response.success && response.data) {
+                        allGrievances = response.data.filter(g => g.user_id === userData.id);
+                        renderGrievances(allGrievances);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading grievances:', error);
+                    document.getElementById('grievancesList').innerHTML = `
+                        <div class="error-state">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <p>Unable to load grievances</p>
+                        </div>
+                    `;
+                });
+        }
+
+        function renderGrievances(grievances) {
+            const grievancesList = document.getElementById('grievancesList');
+            const emptyState = document.getElementById('grievancesEmptyState');
+
+            if (grievances.length === 0) {
+                grievancesList.innerHTML = '';
+                emptyState.style.display = 'flex';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            grievancesList.innerHTML = grievances.map(grievance => `
+                <div class="grievance-card">
+                    <div class="grievance-header">
+                        <div>
+                            <h4 class="grievance-subject">${grievance.subject}</h4>
+                            <p class="grievance-category">
+                                <i class="fas fa-tag"></i>
+                                ${capitalizeString(grievance.category)}
+                            </p>
+                        </div>
+                        <span class="grievance-status status-${grievance.status}">
+                            ${capitalizeString(grievance.status)}
+                        </span>
+                    </div>
+                    <p class="grievance-description">${grievance.description.substring(0, 150)}...</p>
+                    <div class="grievance-footer">
+                        <span class="grievance-date">
+                            <i class="fas fa-calendar"></i>
+                            ${new Date(grievance.created_at).toLocaleDateString()}
+                        </span>
+                        <span class="grievance-id">ID: ${grievance.id}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openGrievanceForm() {
+            const grievanceModal = document.getElementById('grievanceModal');
+            const serviceSelect = document.getElementById('grievanceService');
+
+            // Load services for the select dropdown
+            if (serviceSelect.options.length === 1) {
+                fetchFromAPI('/services')
+                    .then(response => {
+                        if (response.success && response.data) {
+                            const options = response.data.map(service => 
+                                `<option value="${service.id}">${service.name}</option>`
+                            ).join('');
+                            serviceSelect.innerHTML = '<option value="">-- Not related to a service --</option>' + options;
+                        }
+                    })
+                    .catch(error => console.error('Error loading services:', error));
+            }
+
+            grievanceModal.style.display = 'flex';
+        }
+
+        function closeGrievanceForm() {
+            document.getElementById('grievanceModal').style.display = 'none';
+            document.getElementById('grievanceForm').reset();
+            document.getElementById('charCount').textContent = '0';
+        }
+
+        function handleGrievanceSubmit(event) {
+            event.preventDefault();
+
+            const submitBtn = document.getElementById('grievanceSubmitBtn');
+            const spinner = document.getElementById('grievanceSpinner');
+            const submitText = document.getElementById('grievanceSubmitText');
+
+            submitBtn.disabled = true;
+            spinner.style.display = 'inline-block';
+            submitText.textContent = 'Submitting...';
+
+            const userData = JSON.parse(localStorage.getItem('userData'));
+            const grievanceData = {
+                user_id: userData.id,
+                service_id: document.getElementById('grievanceService').value || null,
+                category: document.getElementById('grievanceCategory').value,
+                subject: document.getElementById('grievanceSubject').value,
+                description: document.getElementById('grievanceDescription').value
+            };
+
+            fetchFromAPI('/grievance', {
+                method: 'POST',
+                body: JSON.stringify(grievanceData)
+            })
+            .then(response => {
+                if (response.success) {
+                    showToast('Grievance submitted successfully!', 'success');
+                    closeGrievanceForm();
+                    loadGrievances();
+                } else {
+                    showToast(response.message || 'Failed to submit grievance', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error submitting grievance:', error);
+                showToast('Error submitting grievance', 'error');
+            })
+            .finally(() => {
+                submitBtn.disabled = false;
+                spinner.style.display = 'none';
+                submitText.textContent = 'Submit Grievance';
+            });
+        }
+
+        function setupCharCounter() {
+            const textarea = document.getElementById('grievanceDescription');
+            textarea.addEventListener('input', function() {
+                document.getElementById('charCount').textContent = this.value.length;
+            });
+        }
+
+        function switchTab(tabName, event) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            if (event) {
+                const target = event.target.closest ? event.target.closest('.tab-button') : event.target;
+                if (target) {
+                    target.classList.add('active');
+                }
+            }
+        }
+
+        function getStatusIcon(status) {
+            const icons = {
+                'pending': 'fa-clock',
+                'approved': 'fa-check-circle',
+                'rejected': 'fa-times-circle'
+            };
+            return icons[status] || 'fa-file-alt';
+        }
+
+        function setupUserMenuToggle() {
+            const userMenuBtn = document.getElementById('userMenuBtn');
+            const userDropdown = document.getElementById('userDropdown');
+
+            userMenuBtn.addEventListener('click', () => {
+                userDropdown.classList.toggle('active');
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.user-menu') && !e.target.closest('.dropdown-menu')) {
+                    userDropdown.classList.remove('active');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

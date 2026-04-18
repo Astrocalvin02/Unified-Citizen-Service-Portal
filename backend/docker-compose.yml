@@ -1,0 +1,9 @@
+services:
+  citizen-backend:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./backend-uploads:/app/backend-uploads
+    environment:
+      - JAVA_OPTS=-Xms256m -Xmx512m

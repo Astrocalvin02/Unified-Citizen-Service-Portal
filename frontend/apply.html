@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply for Service - Unified Citizen Service Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header with Navigation -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-landmark"></i>
+                <span>Citizen Portal</span>
+            </div>
+            <nav class="nav-menu">
+                <a href="dashboard.html" class="nav-link">Dashboard</a>
+                <a href="services.html" class="nav-link">Services</a>
+                <a href="apply.html" class="nav-link active">Apply</a>
+                <a href="status.html" class="nav-link">Status</a>
+            </nav>
+            <div class="header-actions">
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark/light theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="user-menu" id="userMenuBtn" aria-label="User menu">
+                    <i class="fas fa-user-circle"></i>
+                </button>
+                <div class="dropdown-menu" id="userDropdown">
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-user"></i> Profile
+                    </a>
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-cog"></i> Settings
+                    </a>
+                    <hr>
+                    <button class="dropdown-item" onclick="handleLogout()">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <section class="page-header">
+            <h1>Apply for Service</h1>
+            <p id="serviceNameDisplay">Select a service to apply</p>
+        </section>
+
+        <!-- Application Form -->
+        <section class="form-section">
+            <form id="applicationForm" onsubmit="handleApplicationSubmit(event)" class="application-form">
+                <!-- Service Selection -->
+                <fieldset class="form-fieldset">
+                    <legend>Service Details</legend>
+                    
+                    <div class="form-group">
+                        <label for="serviceSelect">Select Service <span class="required">*</span></label>
+                        <select id="serviceSelect" name="service" required aria-label="Select service">
+                            <option value="">-- Choose a Service --</option>
+                        </select>
+                        <span class="error-message" id="serviceError"></span>
+                    </div>
+                </fieldset>
+
+                <!-- Applicant Information -->
+                <fieldset class="form-fieldset">
+                    <legend>Applicant Information</legend>
+                    
+                    <div class="form-group">
+                        <label for="applicantName">Full Name <span class="required">*</span></label>
+                        <input 
+                            type="text" 
+                            id="applicantName" 
+                            name="name" 
+                            required 
+                            aria-label="Full name"
+                        >
+                        <span class="error-message" id="nameError"></span>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="applicantEmail">Email Address <span class="required">*</span></label>
+                            <input 
+                                type="email" 
+                                id="applicantEmail" 
+                                name="email" 
+                                required 
+                                aria-label="Email address"
+                            >
+                            <span class="error-message" id="emailError"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="applicantPhone">Phone Number <span class="required">*</span></label>
+                            <input 
+                                type="tel" 
+                                id="applicantPhone" 
+                                name="phone" 
+                                pattern="\d{10}" 
+                                required 
+                                aria-label="10-digit phone number"
+                            >
+                            <span class="error-message" id="phoneError"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="applicantAadhaar">Aadhaar Number <span class="required">*</span></label>
+                        <input 
+                            type="text" 
+                            id="applicantAadhaar" 
+                            name="aadhaar" 
+                            pattern="\d{12}" 
+                            required 
+                            aria-label="12-digit Aadhaar number"
+                        >
+                        <span class="error-message" id="aadhaarError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="applicantAddress">Address <span class="required">*</span></label>
+                        <textarea 
+                            id="applicantAddress" 
+                            name="address" 
+                            rows="3" 
+                            required 
+                            aria-label="Address"
+                        ></textarea>
+                        <span class="error-message" id="addressError"></span>
+                    </div>
+                </fieldset>
+
+                <!-- Document Upload -->
+                <fieldset class="form-fieldset">
+                    <legend>Required Documents</legend>
+                    
+                    <div class="documents-info">
+                        <p><i class="fas fa-info-circle"></i> Upload supporting documents (PDF, JPG, PNG)</p>
+                        <p class="small-text">Maximum file size: 5MB per file, Maximum files: 10</p>
+                    </div>
+
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                        </div>
+                        <div class="upload-text">
+                            <p>Drag & drop files here or <button type="button" class="link-btn" id="browseBtn">browse</button></p>
+                            <p class="small-text">Supported formats: PDF, JPG, PNG</p>
+                        </div>
+                        <input 
+                            type="file" 
+                            id="documentInput" 
+                            multiple 
+                            accept=".pdf,.jpg,.jpeg,.png" 
+                            style="display: none;"
+                            aria-label="Upload documents"
+                        >
+                    </div>
+
+                    <!-- Uploaded Files Preview -->
+                    <div class="files-preview" id="filesPreview">
+                    </div>
+
+                    <span class="error-message" id="documentsError"></span>
+                </fieldset>
+
+                <!-- Additional Notes -->
+                <fieldset class="form-fieldset">
+                    <legend>Additional Information</legend>
+                    
+                    <div class="form-group">
+                        <label for="additionalNotes">Notes (Optional)</label>
+                        <textarea 
+                            id="additionalNotes" 
+                            name="notes" 
+                            rows="4" 
+                            aria-label="Additional notes (optional)"
+                            placeholder="Any additional information you'd like to provide"
+                        ></textarea>
+                    </div>
+                </fieldset>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <button type="reset" class="btn btn-secondary">
+                        <i class="fas fa-redo"></i> Clear Form
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                        <span id="submitBtnText">Submit Application</span>
+                        <i class="fas fa-spinner fa-spin" id="submitSpinner" style="display: none;"></i>
+                    </button>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" role="alert" aria-live="polite"></div>
+
+    <script src="script.js"></script>
+    <script>
+        let uploadedFiles = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!isLoggedIn()) {
+                window.location.href = 'index.html';
+                return;
+            }
+            initializeApplicationForm();
+            setupUserMenuToggle();
+        });
+
+        function initializeApplicationForm() {
+            loadServices();
+            setupFileUpload();
+            prefillUserData();
+            checkSelectedService();
+        }
+
+        function loadServices() {
+            const serviceSelect = document.getElementById('serviceSelect');
+            
+            fetchFromAPI('/services')
+                .then(response => {
+                    if (response.success && response.data) {
+                        const services = response.data;
+                        const options = services.map(service => 
+                            `<option value="${service.id}">${service.name} - ₹${service.fee || 0}</option>`
+                        ).join('');
+                        serviceSelect.innerHTML = '<option value="">-- Choose a Service --</option>' + options;
+                    }
+                })
+                .catch(error => console.error('Error loading services:', error));
+        }
+
+        function prefillUserData() {
+            const userData = JSON.parse(localStorage.getItem('userData'));
+            if (userData) {
+                document.getElementById('applicantName').value = userData.name || '';
+                document.getElementById('applicantEmail').value = userData.email || '';
+                document.getElementById('applicantPhone').value = userData.phone || '';
+                document.getElementById('applicantAadhaar').value = userData.aadhaar || '';
+            }
+        }
+
+        function checkSelectedService() {
+            const params = new URLSearchParams(window.location.search);
+            const serviceId = params.get('serviceId');
+            if (serviceId) {
+                document.getElementById('serviceSelect').value = serviceId;
+                updateServiceDisplay();
+            }
+        }
+
+        function setupFileUpload() {
+            const uploadArea = document.getElementById('uploadArea');
+            const documentInput = document.getElementById('documentInput');
+            const browseBtn = document.getElementById('browseBtn');
+
+            browseBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                documentInput.click();
+            });
+
+            documentInput.addEventListener('change', (e) => {
+                handleFileSelection(e.target.files);
+            });
+
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                handleFileSelection(e.dataTransfer.files);
+            });
+
+            document.getElementById('serviceSelect').addEventListener('change', updateServiceDisplay);
+        }
+
+        function handleFileSelection(files) {
+            const maxFiles = 10;
+            const maxSize = 5 * 1024 * 1024; // 5MB
+            const allowedTypes = ['application/pdf', 'image/jpeg', 'image/png'];
+
+            let newFiles = [];
+            let errors = [];
+
+            for (let file of files) {
+                if (!allowedTypes.includes(file.type)) {
+                    errors.push(`${file.name}: Invalid file type`);
+                    continue;
+                }
+                if (file.size > maxSize) {
+                    errors.push(`${file.name}: File exceeds 5MB limit`);
+                    continue;
+                }
+                newFiles.push(file);
+            }
+
+            if (uploadedFiles.length + newFiles.length > maxFiles) {
+                errors.push(`Maximum ${maxFiles} files allowed`);
+            } else {
+                uploadedFiles = [...uploadedFiles, ...newFiles];
+            }
+
+            if (errors.length > 0) {
+                showToast(errors.join('\n'), 'error');
+            }
+
+            renderFilePreview();
+        }
+
+        function renderFilePreview() {
+            const filesPreview = document.getElementById('filesPreview');
+            
+            if (uploadedFiles.length === 0) {
+                filesPreview.innerHTML = '';
+                return;
+            }
+
+            filesPreview.innerHTML = `
+                <div class="files-list">
+                    <h4><i class="fas fa-file-upload"></i> Uploaded Files (${uploadedFiles.length})</h4>
+                    ${uploadedFiles.map((file, index) => `
+                        <div class="file-item">
+                            <div class="file-info">
+                                <i class="fas ${getFileIcon(file.name)}"></i>
+                                <div class="file-details">
+                                    <p class="file-name">${file.name}</p>
+                                    <p class="file-size">${formatFileSize(file.size)}</p>
+                                </div>
+                            </div>
+                            <button type="button" class="file-remove" onclick="removeFile(${index})" aria-label="Remove file">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function removeFile(index) {
+            uploadedFiles.splice(index, 1);
+            renderFilePreview();
+        }
+
+        function getFileIcon(filename) {
+            if (filename.endsWith('.pdf')) return 'fa-file-pdf';
+            if (filename.match(/\.(jpg|jpeg|png)$/i)) return 'fa-file-image';
+            return 'fa-file';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        function updateServiceDisplay() {
+            const serviceSelect = document.getElementById('serviceSelect');
+            const selectedOption = serviceSelect.options[serviceSelect.selectedIndex];
+            const serviceNameDisplay = document.getElementById('serviceNameDisplay');
+            
+            if (selectedOption.value) {
+                serviceNameDisplay.innerHTML = `<i class="fas fa-file-alt"></i> ${selectedOption.textContent}`;
+            } else {
+                serviceNameDisplay.innerHTML = 'Select a service to apply';
+            }
+        }
+
+        function handleApplicationSubmit(event) {
+            event.preventDefault();
+
+            if (!validateForm()) {
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            const submitSpinner = document.getElementById('submitSpinner');
+            const submitBtnText = document.getElementById('submitBtnText');
+
+            submitBtn.disabled = true;
+            submitSpinner.style.display = 'inline-block';
+            submitBtnText.textContent = 'Submitting...';
+
+            // Prepare form data
+            const formData = new FormData();
+            const userData = JSON.parse(localStorage.getItem('userData'));
+
+            formData.append('user_id', userData.id);
+            formData.append('service_id', document.getElementById('serviceSelect').value);
+            formData.append('name', document.getElementById('applicantName').value);
+            formData.append('email', document.getElementById('applicantEmail').value);
+            formData.append('phone', document.getElementById('applicantPhone').value);
+            formData.append('aadhaar', document.getElementById('applicantAadhaar').value);
+            formData.append('address', document.getElementById('applicantAddress').value);
+            formData.append('notes', document.getElementById('additionalNotes').value);
+
+            // Add files
+            uploadedFiles.forEach((file, index) => {
+                formData.append(`documents`, file);
+            });
+
+            // Submit to API
+            submitFormDataToAPI('/apply', formData)
+            .then(data => {
+                if (data.success) {
+                    showToast('Application submitted successfully!', 'success');
+                    document.getElementById('applicationForm').reset();
+                    uploadedFiles = [];
+                    renderFilePreview();
+                    
+                    setTimeout(() => {
+                        window.location.href = 'status.html';
+                    }, 2000);
+                } else {
+                    showToast(data.message || 'Failed to submit application', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error submitting application:', error);
+                showToast('Error submitting application. Please try again.', 'error');
+            })
+            .finally(() => {
+                submitBtn.disabled = false;
+                submitSpinner.style.display = 'none';
+                submitBtnText.textContent = 'Submit Application';
+            });
+        }
+
+        function validateForm() {
+            let isValid = true;
+
+            // Validate service selection
+            if (!document.getElementById('serviceSelect').value) {
+                showFieldError('serviceError', 'Please select a service');
+                isValid = false;
+            }
+
+            // Validate phone
+            const phone = document.getElementById('applicantPhone').value;
+            if (!/^\d{10}$/.test(phone)) {
+                showFieldError('phoneError', 'Phone must be 10 digits');
+                isValid = false;
+            }
+
+            // Validate Aadhaar
+            const aadhaar = document.getElementById('applicantAadhaar').value;
+            if (!/^\d{12}$/.test(aadhaar)) {
+                showFieldError('aadhaarError', 'Aadhaar must be 12 digits');
+                isValid = false;
+            }
+
+            // Validate documents
+            if (uploadedFiles.length === 0) {
+                showFieldError('documentsError', 'Please upload at least one document');
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        function showFieldError(fieldId, message) {
+            const errorElement = document.getElementById(fieldId);
+            if (errorElement) {
+                errorElement.textContent = message;
+                setTimeout(() => {
+                    errorElement.textContent = '';
+                }, 3000);
+            }
+        }
+
+        function setupUserMenuToggle() {
+            const userMenuBtn = document.getElementById('userMenuBtn');
+            const userDropdown = document.getElementById('userDropdown');
+
+            userMenuBtn.addEventListener('click', () => {
+                userDropdown.classList.toggle('active');
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.user-menu') && !e.target.closest('.dropdown-menu')) {
+                    userDropdown.classList.remove('active');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
